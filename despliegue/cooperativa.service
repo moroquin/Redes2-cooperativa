@@ -1,0 +1,26 @@
+# Servicio de systemd para la app de la cooperativa.
+# Cópienlo a /etc/systemd/system/cooperativa.service (ver docs/03-desplegar-en-ec2.md, paso 10).
+[Unit]
+Description=App de laboratorio: Cooperativa
+# Espera a que la red esté lista antes de arrancar.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Corre con un usuario sin privilegios, no como root.
+User=coop
+WorkingDirectory=/opt/cooperativa
+# Si `command -v node-22` les da otra ruta, cámbienla aquí.
+ExecStart=/usr/bin/node-22 server.js
+# Si la app se cae, systemd la vuelve a levantar.
+Restart=on-failure
+# Permite usar el puerto 80 (menor que 1024) sin ser root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+# Arranca sola cada vez que la instancia enciende.
+WantedBy=multi-user.target

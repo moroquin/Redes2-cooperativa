@@ -56,4 +56,4 @@ Si dice `QUEDAN N COSAS QUE COBRAN`, bórrenlas y vuelvan a correrlo. Si no recu
 
 1. Corran `bash revisar-costos.sh --todas` y borren lo que aparezca.
 2. Revisen **Billing → Bills** para ver qué servicio cobró.
-3. Avísenle al docente.
+3. Si no saben de dónde salió el cobro, abran un caso en **Support Center → Create case → Account and billing** (es gratis).

@@ -4,7 +4,7 @@ La banca en línea de **su propia cooperativa**: una aplicación pequeña para p
 
 - Hecha en **JavaScript (Node.js 18 o superior)**, con **cero dependencias**: no hay que correr `npm install`.
 - Se configura con un archivo `.env`: ahí ponen **el nombre de su cooperativa**.
-- En EC2 se instala sola con un *user data* y **se apaga sola a las 2 horas**, para que no les cobren de más.
+- En EC2 la instalan ustedes, pieza por pieza: VPC, subred, internet gateway, route table, security group, instancia y servicio de systemd.
 
 ## Empezar
 
@@ -12,7 +12,7 @@ La banca en línea de **su propia cooperativa**: una aplicación pequeña para p
 |---|---|
 | Correrla en mi computadora | [`docs/01-correr-en-su-computadora.md`](docs/01-correr-en-su-computadora.md) |
 | Preparar mi cuenta de AWS sin sorpresas de cobro | [`docs/02-cuenta-y-presupuesto.md`](docs/02-cuenta-y-presupuesto.md) |
-| Subirla a una instancia EC2 | [`docs/03-desplegar-en-ec2.md`](docs/03-desplegar-en-ec2.md) |
+| Armar la red y subirla a una instancia EC2 | [`docs/03-desplegar-en-ec2.md`](docs/03-desplegar-en-ec2.md) |
 | Saber qué hace cada ruta y qué enseña | [`docs/04-endpoints.md`](docs/04-endpoints.md) |
 | Probar el login y la seguridad | [`docs/05-seguridad-y-login.md`](docs/05-seguridad-y-login.md) |
 | **Borrar todo al terminar** | [`docs/06-borrar-todo.md`](docs/06-borrar-todo.md) |
@@ -40,17 +40,11 @@ src/config.js             lee el .env
 src/seguridad.js          claves con hash, sesiones firmadas, bloqueo por intentos
 src/red.js                probar puertos, DNS, metadatos de EC2
 src/paginas.js            el HTML
-despliegue/user-data.sh   instala la app en EC2 (Amazon Linux 2023)
+despliegue/cooperativa.service  el servicio de systemd para EC2
 scripts/revisar-costos.sh revisa en CloudShell si quedó algo que cobre
 scripts/generar-hash.js   genera el hash de una clave
 test/app.test.js          pruebas: npm test
 ```
-
-## Para el docente
-
-1. Publiquen este repositorio en GitHub (público, para que la instancia lo pueda clonar sin credenciales).
-2. En [`despliegue/user-data.sh`](despliegue/user-data.sh), cambien `REPO=` por la URL del repositorio.
-3. Prueben un despliegue completo antes de la clase ([`docs/03-desplegar-en-ec2.md`](docs/03-desplegar-en-ec2.md)) y corran `scripts/revisar-costos.sh` al final.
 
 Datos ficticios.
 

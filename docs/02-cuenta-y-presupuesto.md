@@ -25,8 +25,8 @@ AWS les manda un correo cuando el gasto del mes pase el 85 % y el 100 % de USD 5
 | Instancia `t3.micro` | ~USD 0.0104 por hora | Sí, 2 horas como máximo |
 | IP pública IPv4 | USD 0.005 por hora, mientras exista | Sí, se libera al terminar la instancia |
 | Disco de 8 GB (gp3) | ~USD 0.08 al mes | Se borra con la instancia |
-| **NAT gateway** | ~USD 0.045 por hora **+ tráfico** | **No lo creen** salvo que el docente lo pida, y bórrenlo enseguida |
-| **Balanceador (ALB/NLB)** | ~USD 0.0225 por hora + uso | Solo si el docente lo pide, y bórrenlo enseguida |
+| **NAT gateway** | ~USD 0.045 por hora **+ tráfico** | **No lo creen** salvo que la práctica lo pida, y bórrenlo enseguida |
+| **Balanceador (ALB/NLB)** | ~USD 0.0225 por hora + uso | Solo si la práctica lo pide, y bórrenlo enseguida |
 | **Elastic IP sin asociar** | Cobra mientras exista | No la creen |
 | Base de datos RDS | Varía | No la creen |
 
@@ -35,5 +35,5 @@ AWS les manda un correo cuando el gasto del mes pase el 85 % y el 100 % de USD 5
 ## Las tres reglas
 
 1. **Una región:** trabajen siempre en **us-east-1 (N. Virginia)**. Es más fácil encontrar lo que crearon.
-2. **Apagado automático:** el user data de la app apaga la instancia a las 2 horas. Elijan *Shutdown behavior: Terminate* al lanzarla (ver [`03-desplegar-en-ec2.md`](03-desplegar-en-ec2.md)).
+2. **Apagado automático:** al entrar a la instancia, lo primero es `sudo shutdown -h +120`, y al lanzarla elijan *Shutdown behavior: Terminate*: así se apaga y se borra a las 2 horas (ver [`03-desplegar-en-ec2.md`](03-desplegar-en-ec2.md)).
 3. **Revisar al final:** corran `scripts/revisar-costos.sh` en CloudShell hasta que diga `TODO LIMPIO`.
