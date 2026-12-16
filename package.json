@@ -1,0 +1,15 @@
+{
+  "name": "redes2-cooperativa",
+  "version": "1.0.0",
+  "description": "App de laboratorio de Redes de Computadoras 2 (CUNOC): una cooperativa ficticia para practicar redes en AWS.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "GPL-3.0-or-later"
+}
