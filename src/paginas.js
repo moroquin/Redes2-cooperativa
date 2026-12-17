@@ -15,6 +15,7 @@ const ESTILO = `
   main { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
   h1 { color: #ffd166; margin-bottom: 4px; }
   .sub { color: #9aa0b4; margin-top: 0; }
+  h2 { color: #6ec1ff; font-size: 18px; margin-top: 28px; }
   a { color: #6ec1ff; }
   code { background: #2b2d3a; padding: 2px 6px; border-radius: 4px; }
   table { border-collapse: collapse; width: 100%; margin: 16px 0; }
@@ -57,6 +58,7 @@ function inicio(config, { ipCliente, hostname }) {
 <tr><td><a href="/info"><code>/info</code></a></td><td>Quién respondió: IP privada, IP pública, zona, y qué IP ve la app del cliente.</td></tr>
 <tr><td><a href="/probar?host=example.com&amp;puerto=443"><code>/probar?host=…&amp;puerto=…</code></a></td><td>Intenta una conexión TCP desde el servidor: abierto, rechazado o timeout.</td></tr>
 <tr><td><a href="/dns?nombre=example.com"><code>/dns?nombre=…</code></a></td><td>Resuelve un nombre con el DNS que usa el servidor.</td></tr>
+<tr><td><a href="/datos"><code>/datos</code></a></td><td>¿Llega la app al servicio de datos de la subred privada? Timeout, rechazado, no permitido u ok, con sus tiempos.</td></tr>
 <tr><td><a href="/lento?ms=3000"><code>/lento?ms=…</code></a></td><td>Responde tarde, a propósito: para probar tiempos de espera.</td></tr>
 <tr><td><a href="/login"><code>/login</code></a></td><td>Inicio de sesión de prueba. Luego <code>/cuenta</code> y <code>/intentos</code>.</td></tr>
 </table>`
@@ -84,17 +86,42 @@ ${bloqueado ? "" : `<form method="post" action="/login">
   );
 }
 
-function cuenta(config, usuario) {
+function quetzales(texto) {
+  const n = Number(texto);
+  const signo = n < 0 ? "-" : "";
+  return `${signo}Q ${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function cuenta(config, usuario, vista = { origen: "ejemplo", cuentas: [], movimientos: [] }) {
+  const filasCuentas = vista.cuentas
+    .map((c) => `<tr><td>${escapar(c.numero)}</td><td>${escapar(c.tipo)}</td><td>${escapar(quetzales(c.saldo))}</td></tr>`)
+    .join("\n");
+  const filasMovimientos = vista.movimientos
+    .map((m) => `<tr><td>${escapar(m.fecha)}</td><td>${escapar(m.cuenta)}</td><td>${escapar(m.descripcion)}</td><td>${escapar(quetzales(m.monto))}</td></tr>`)
+    .join("\n");
+  const origen = {
+    ejemplo: `<p class="sub">Datos de ejemplo: la app no tiene servicio de datos (<code>DATOS_HOST</code> vacío en <code>.env</code>).</p>`,
+    servicio: `<p class="sub">Datos del servicio en <code>${escapar(config.datos ? `${config.datos.host}:${config.datos.puerto}` : "")}</code>, en ${escapar(vista.ms)} ms.</p>`,
+    error: vista.error
+      ? `<p class="aviso">No se pudo leer el servicio de datos: <strong>${escapar(vista.error.resultado)}</strong>. ${escapar(vista.error.explicacion)}${vista.error.detalle ? ` <code>${escapar(vista.error.detalle)}</code>` : ""}</p>
+<p class="sub">Revisen <a href="/datos"><code>/datos</code></a>.</p>`
+      : "",
+  }[vista.origen];
   return plantilla(
     config,
     "Mi cuenta",
     `<h1>Cooperativa ${escapar(config.nombre)}</h1>
 <p class="ok">Bienvenido, <strong>${escapar(usuario)}</strong>.</p>
-<table>
+${origen}
+${vista.cuentas.length ? `<table>
 <tr><th>Cuenta</th><th>Tipo</th><th>Saldo</th></tr>
-<tr><td>1001-245-7</td><td>Ahorro</td><td>Q 4,250.75</td></tr>
-<tr><td>1001-245-8</td><td>Aportaciones</td><td>Q 1,200.00</td></tr>
-</table>
+${filasCuentas}
+</table>` : vista.origen === "servicio" ? `<p class="sub">Este usuario no tiene cuentas en el servicio de datos.</p>` : ""}
+${vista.movimientos.length ? `<h2>Últimos movimientos</h2>
+<table>
+<tr><th>Fecha</th><th>Cuenta</th><th>Descripción</th><th>Monto</th></tr>
+${filasMovimientos}
+</table>` : ""}
 <p><a href="/intentos">Ver intentos de ingreso fallidos</a></p>
 <form method="post" action="/logout"><button type="submit">Cerrar sesión</button></form>`
   );

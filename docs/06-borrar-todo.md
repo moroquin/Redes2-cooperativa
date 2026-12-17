@@ -1,5 +1,7 @@
 # 6. Borrar todo al terminar (obligatorio)
 
+> Desde la práctica 2 ([`07-capa-de-datos.md`](07-capa-de-datos.md)), al terminar cada práctica **terminen solo las instancias** (paso 1) y dejen la red: no cobra y la usan en la siguiente. El resto de esta guía es para el final del curso.
+
 El apagado automático es una red de seguridad, no un plan. **Al terminar cada laboratorio**, borren en este orden. Todo en la región donde trabajaron (us-east-1).
 
 ## 1. La instancia
@@ -19,6 +21,7 @@ Si el laboratorio lo pidió, bórrenlo **antes** que la VPC:
 | Balanceador | EC2 → Load balancers → Delete | Luego EC2 → Target groups → Delete |
 | NAT gateway | VPC → NAT gateways → Delete | Tarda 1–2 minutos. Después liberen su Elastic IP |
 | Elastic IP | EC2 → Elastic IPs → Release | Cobra mientras exista |
+| Endpoint de S3 (práctica 2) | VPC → Endpoints → Delete | No cobra, pero si queda, la VPC no se deja borrar |
 
 ## 3. La VPC (si crearon una)
 

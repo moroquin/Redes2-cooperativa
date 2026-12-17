@@ -36,6 +36,12 @@ function leerConfig(env = process.env) {
     errores.push("LOGIN_CLAVE_HASH no tiene el formato correcto: genérenlo con node scripts/generar-hash.js");
   }
 
+  // Servicio de datos (opcional, práctica 2). Sin DATOS_HOST la app usa datos de ejemplo.
+  const datosHost = (env.DATOS_HOST || "").trim();
+  const datosPuerto = Number(env.DATOS_PUERTO || 7000);
+  if (!Number.isInteger(datosPuerto) || datosPuerto < 1 || datosPuerto > 65535) errores.push("DATOS_PUERTO debe ser un número entre 1 y 65535");
+  if (datosHost && !env.DATOS_TOKEN) errores.push("Pusieron DATOS_HOST pero falta DATOS_TOKEN");
+
   return {
     errores,
     nombre,
@@ -46,6 +52,9 @@ function leerConfig(env = process.env) {
     loginActivo: Boolean(clave || claveHash),
     secreto: env.SESION_SECRETO || "",
     confiarProxy: (env.CONFIAR_PROXY || "no").toLowerCase() === "si",
+    datos: datosHost
+      ? { host: datosHost, puerto: datosPuerto, token: env.DATOS_TOKEN || "", esperaMs: Number(env.DATOS_ESPERA_MS || 3000) }
+      : null,
   };
 }
 

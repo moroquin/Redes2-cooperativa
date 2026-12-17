@@ -56,4 +56,4 @@ Si no entra, lo más probable es que **el firewall de su computadora** bloquee e
 npm test
 ```
 
-Deben pasar las 7.
+Deben pasar las 13.

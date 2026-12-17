@@ -10,10 +10,17 @@ const path = require("path");
 const { cargarArchivoEnv, leerConfig, RAIZ } = require("./src/config");
 const { crearVerificador, crearSesiones, crearRegistroIntentos } = require("./src/seguridad");
 const red = require("./src/red");
+const datos = require("./src/datos");
 const paginas = require("./src/paginas");
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const LIMITE_CUERPO = 10 * 1024; // 10 KB: un login no necesita más
+
+// Datos de ejemplo, para cuando no hay base de datos (DB_HOST vacío).
+const CUENTAS_EJEMPLO = [
+  { numero: "1001-245-7", tipo: "Ahorro", saldo: "4250.75" },
+  { numero: "1001-245-8", tipo: "Aportaciones", saldo: "1200.00" },
+];
 
 function crearApp(config) {
   const verificar = crearVerificador(config);
@@ -138,6 +145,12 @@ function crearApp(config) {
       return json(res, 200, await red.resolverNombre(nombre));
     }
 
+    if (ruta === "/datos" && metodo === "GET") {
+      if (!config.datos) return json(res, 200, { resultado: "sin-configurar", explicacion: datos.EXPLICACIONES["sin-configurar"] });
+      const r = await datos.pedir(config.datos, "/estado");
+      return json(res, r.resultado === "ok" ? 200 : 503, { servicioDeDatos: `${config.datos.host}:${config.datos.puerto}`, ...r });
+    }
+
     if (ruta === "/lento" && metodo === "GET") {
       const ms = Math.min(Math.max(Number(url.searchParams.get("ms")) || 0, 0), 30000);
       await new Promise((r) => setTimeout(r, ms));
@@ -199,8 +212,21 @@ function crearApp(config) {
         res.writeHead(303, { Location: "/login" });
         return res.end();
       }
-      if (quiereJson(req)) return json(res, 200, { usuario: sesion.u, cuentas: [{ numero: "1001-245-7", tipo: "Ahorro", saldo: 4250.75 }] });
-      return html(res, 200, paginas.cuenta(config, sesion.u));
+      let vista = { origen: "ejemplo", cuentas: CUENTAS_EJEMPLO, movimientos: [] };
+      if (config.datos) {
+        const usuario = encodeURIComponent(sesion.u);
+        const cuentas = await datos.pedir(config.datos, `/socios/${usuario}/cuentas`);
+        if (cuentas.resultado !== "ok") {
+          registrar({ evento: "DATOS_ERROR", resultado: cuentas.resultado, detalle: cuentas.detalle, ms: cuentas.milisegundos });
+          vista = { origen: "error", error: cuentas, cuentas: [], movimientos: [] };
+        } else {
+          const movimientos = await datos.pedir(config.datos, `/socios/${usuario}/movimientos`);
+          vista = { origen: "servicio", cuentas: cuentas.datos.cuentas, movimientos: movimientos.datos ? movimientos.datos.movimientos : [], ms: cuentas.milisegundos };
+        }
+      }
+      const estado = vista.origen === "error" ? 503 : 200;
+      if (quiereJson(req)) return json(res, estado, { usuario: sesion.u, ...vista });
+      return html(res, estado, paginas.cuenta(config, sesion.u, vista));
     }
 
     if (ruta === "/intentos" && metodo === "GET") {
@@ -249,7 +275,7 @@ if (require.main === module) {
   }
   const servidor = crearApp(config);
   servidor.listen(config.puerto, "0.0.0.0", () => {
-    console.log(`Cooperativa ${config.nombre} escuchando en http://0.0.0.0:${config.puerto}  (login ${config.loginActivo ? "activo" : "desactivado"})`);
+    console.log(`Cooperativa ${config.nombre} escuchando en http://0.0.0.0:${config.puerto}  (login ${config.loginActivo ? "activo" : "desactivado"}, datos ${config.datos ? `en ${config.datos.host}:${config.datos.puerto}` : "de ejemplo"})`);
   });
   servidor.on("error", (e) => {
     if (e.code === "EADDRINUSE") console.error(`ERROR: el puerto ${config.puerto} ya está en uso.`);

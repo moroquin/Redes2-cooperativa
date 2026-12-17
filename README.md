@@ -16,6 +16,7 @@ La banca en línea de **su propia cooperativa**: una aplicación pequeña para p
 | Saber qué hace cada ruta y qué enseña | [`docs/04-endpoints.md`](docs/04-endpoints.md) |
 | Probar el login y la seguridad | [`docs/05-seguridad-y-login.md`](docs/05-seguridad-y-login.md) |
 | **Borrar todo al terminar** | [`docs/06-borrar-todo.md`](docs/06-borrar-todo.md) |
+| Agregar la capa de datos en una subred privada (práctica 2) | [`docs/07-capa-de-datos.md`](docs/07-capa-de-datos.md) |
 
 ## Las rutas
 
@@ -26,9 +27,10 @@ La banca en línea de **su propia cooperativa**: una aplicación pequeña para p
 | `GET /info` | Quién respondió (IP privada, IP pública, zona) y qué IP ve la app del cliente |
 | `GET /probar?host=…&puerto=…` | Una conexión TCP desde el servidor: **abierto, rechazado o timeout** |
 | `GET /dns?nombre=…` | Resuelve un nombre con el DNS que usa el servidor |
+| `GET /datos` | ¿Llega la app al servicio de datos? `timeout`, `rechazado`, `no-permitido` u `ok` |
 | `GET /lento?ms=…` | Responde tarde a propósito (máximo 30 s) |
 | `GET/POST /login` | Inicio de sesión de prueba, con bloqueo tras 5 intentos fallidos |
-| `GET /cuenta` | Página protegida (requiere sesión) |
+| `GET /cuenta` | Página protegida (requiere sesión): saldos y movimientos, del servicio de datos si hay uno |
 | `GET /intentos` | Intentos de ingreso fallidos por IP (requiere sesión) |
 | `POST /logout` | Cierra la sesión |
 
@@ -39,14 +41,31 @@ server.js                 las rutas (empiecen a leer aquí)
 src/config.js             lee el .env
 src/seguridad.js          claves con hash, sesiones firmadas, bloqueo por intentos
 src/red.js                probar puertos, DNS, metadatos de EC2
+src/datos.js              le pide los datos al servicio de datos
 src/paginas.js            el HTML
 despliegue/cooperativa.service  el servicio de systemd para EC2
+datos/servicio-datos.js   el servicio de datos (hace de base de datos, con datos ficticios)
+datos/datos.env.example   su configuración
+despliegue/cooperativa-datos.service  su servicio de systemd
 scripts/revisar-costos.sh revisa en CloudShell si quedó algo que cobre
 scripts/generar-hash.js   genera el hash de una clave
 test/app.test.js          pruebas: npm test
 ```
 
-Datos ficticios.
+## Cómo crece la cooperativa
+
+En cada práctica le agregan una pieza a la misma red de AWS, como lo haría una cooperativa real:
+
+| Práctica | Clase | Lo que se agrega | Guía |
+|---|---|---|---|
+| 1 | D7–D8 | La red pública y la app web: VPC, subred, internet gateway, route table, security group, instancia, systemd | [`docs/03`](docs/03-desplegar-en-ec2.md) |
+| 2 | D8 | La capa de datos en una subred privada: security groups encadenados, salto por SSH, endpoint de S3 | [`docs/07`](docs/07-capa-de-datos.md) |
+| 3 | D9 | Dos servidores web en dos zonas detrás de un balanceador, nombres en DNS, HTTPS | próximamente |
+| 4 | D11 | Network ACLs, firewall en la instancia y una instancia NAT para que la subred privada salga a internet | próximamente |
+| 5 | D12 | Una VPN (WireGuard) desde su laptop, "la oficina", hasta la subred privada | próximamente |
+| 6 | D13 | Flow logs y alertas: quién intentó entrar | próximamente |
+
+Datos ficticios: el servicio de datos no es una base de datos real, pero en la red se comporta como una (un puerto, una dirección donde escucha, una lista de redes permitidas). Así no hay que instalar nada más.
 
 ## Licencia
 

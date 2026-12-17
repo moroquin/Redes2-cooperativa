@@ -1,0 +1,25 @@
+# Servicio de systemd para el servicio de datos (instancia PRIVADA).
+# Cópienlo a /etc/systemd/system/cooperativa-datos.service (ver docs/07-capa-de-datos.md, paso 7).
+[Unit]
+Description=App de laboratorio: servicio de datos de la Cooperativa
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Corre con un usuario sin privilegios, no como root.
+User=coop
+WorkingDirectory=/opt/cooperativa-datos
+# La configuración (y el token) va en un archivo aparte, que solo puede leer root: chmod 600.
+# DATOS_ESCUCHAR, DATOS_PUERTO, DATOS_PERMITIDOS, DATOS_TOKEN
+EnvironmentFile=/opt/cooperativa-datos/datos.env
+# Si `command -v node-22` les da otra ruta, cámbienla aquí.
+ExecStart=/usr/bin/node-22 servicio-datos.js
+Restart=on-failure
+# El puerto 7000 es mayor que 1024: no necesita permisos especiales.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
