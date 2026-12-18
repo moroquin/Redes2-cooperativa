@@ -260,4 +260,4 @@ sudo systemctl restart cooperativa
 
 ## Al terminar
 
-Borren todo en el orden de [`06-borrar-todo.md`](06-borrar-todo.md): primero la instancia, después la VPC.
+Terminen la **instancia**, pero **dejen la VPC**: no cobra y la usan en las prácticas 2 y 3. Al final del curso, borren todo en el orden de [`06-borrar-todo.md`](06-borrar-todo.md).

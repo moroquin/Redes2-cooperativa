@@ -38,6 +38,11 @@ for r in $REGIONES; do
   done
 done
 
+# Route 53 es global: no pertenece a ninguna región.
+for zona in $(aws route53 list-hosted-zones --query "HostedZones[].Name" --output text 2>/dev/null); do
+  avisar "Zona de Route 53 $zona (bórrenla si la crearon en la práctica: Route 53 → Hosted zones)"
+done
+
 echo
 if [[ $pendientes -eq 0 ]]; then
   echo "TODO LIMPIO: no quedó nada que cobre en las regiones revisadas. Tomen captura de esta pantalla."

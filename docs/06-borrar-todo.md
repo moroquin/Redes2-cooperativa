@@ -19,6 +19,7 @@ Si el laboratorio lo pidió, bórrenlo **antes** que la VPC:
 | Recurso | Dónde | Ojo |
 |---|---|---|
 | Balanceador | EC2 → Load balancers → Delete | Luego EC2 → Target groups → Delete |
+| Zona de Route 53 (práctica 3) | Route 53 → Hosted zones → borren los registros y después la zona | Cobra USD 0.50 al mes; gratis si la borran antes de 12 horas |
 | NAT gateway | VPC → NAT gateways → Delete | Tarda 1–2 minutos. Después liberen su Elastic IP |
 | Elastic IP | EC2 → Elastic IPs → Release | Cobra mientras exista |
 | Endpoint de S3 (práctica 2) | VPC → Endpoints → Delete | No cobra, pero si queda, la VPC no se deja borrar |

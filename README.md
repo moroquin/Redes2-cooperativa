@@ -17,6 +17,7 @@ La banca en línea de **su propia cooperativa**: una aplicación pequeña para p
 | Probar el login y la seguridad | [`docs/05-seguridad-y-login.md`](docs/05-seguridad-y-login.md) |
 | **Borrar todo al terminar** | [`docs/06-borrar-todo.md`](docs/06-borrar-todo.md) |
 | Agregar la capa de datos en una subred privada (práctica 2) | [`docs/07-capa-de-datos.md`](docs/07-capa-de-datos.md) |
+| Poner dos servidores detrás de un balanceador, con DNS y HTTPS (práctica 3) | [`docs/08-balanceador-dns-https.md`](docs/08-balanceador-dns-https.md) |
 
 ## Las rutas
 
@@ -60,7 +61,7 @@ En cada práctica le agregan una pieza a la misma red de AWS, como lo haría una
 |---|---|---|---|
 | 1 | D7–D8 | La red pública y la app web: VPC, subred, internet gateway, route table, security group, instancia, systemd | [`docs/03`](docs/03-desplegar-en-ec2.md) |
 | 2 | D8 | La capa de datos en una subred privada: security groups encadenados, salto por SSH, endpoint de S3 | [`docs/07`](docs/07-capa-de-datos.md) |
-| 3 | D9 | Dos servidores web en dos zonas detrás de un balanceador, nombres en DNS, HTTPS | próximamente |
+| 3 | D9 | Dos servidores web en dos zonas detrás de un balanceador, nombres en DNS, HTTPS | [`docs/08`](docs/08-balanceador-dns-https.md) |
 | 4 | D11 | Network ACLs, firewall en la instancia y una instancia NAT para que la subred privada salga a internet | próximamente |
 | 5 | D12 | Una VPN (WireGuard) desde su laptop, "la oficina", hasta la subred privada | próximamente |
 | 6 | D13 | Flow logs y alertas: quién intentó entrar | próximamente |
